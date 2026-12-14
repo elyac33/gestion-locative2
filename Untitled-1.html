@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Gestion Locative - App PC & iPhone</title>
+
+  <!-- Configuration Web App iPhone / Mobile / PWA -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Gestion Loc." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#2563eb" />
+  <link id="appleIcon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%232563eb'/%3E%3Cpath d='M90 42L38 84h16v54h28v-34h16v34h28V84h16L90 42z' fill='%23ffffff'/%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #059669;
+      --success-hover: #047857;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --warn: #d97706;
+      --purple: #7c3aed;
+      --purple-hover: #6d28d9;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      max-width: 1460px;
+      margin: 20px auto;
+      padding: env(safe-area-inset-top, 12px) 16px env(safe-area-inset-bottom, 24px);
+      background: var(--bg);
+      color: var(--text);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0 0 4px 0; font-size: 24px; }
+    h2 { margin: 0 0 12px 0; font-size: 18px; }
+    .subtitle { color: var(--muted); margin: 0; font-size: 14px; }
+    .month-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      padding: 10px 14px;
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .month-nav label { margin: 0; font-size: 13px; }
+    .month-nav input[type="month"] { width: auto; padding: 6px 10px; }
+    .month-nav button { width: auto; padding: 8px 12px; font-size: 13px; min-height: 36px; }
+    .card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    input, select, button, textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      box-sizing: border-box;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    button:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #4b5563; }
+    .btn-secondary:hover { background: #374151; }
+    .btn-sync { background: #0284c7; }
+    .btn-sync:hover { background: #0369a1; }
+    .btn-install { background: #059669; }
+    .btn-install:hover { background: #047857; }
+    .btn-edit {
+      background: var(--warn);
+      padding: 6px 10px;
+      font-size: 12px;
+      width: auto;
+    }
+    .btn-edit:hover { background: #b45309; }
+    .btn-quittance {
+      background: var(--purple);
+      padding: 6px 10px;
+      font-size: 12px;
+      width: auto;
+    }
+    .btn-quittance:hover { background: var(--purple-hover); }
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 13px;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    tr.editing-row { background-color: #fffbeb; }
+    .inline-input {
+      padding: 5px 7px;
+      font-size: 13px;
+      border: 1px solid #93c5fd;
+      border-radius: 6px;
+      background: #fff;
+      min-width: 75px;
+    }
+    .inline-input-sm { width: 72px; padding: 5px 6px; font-size: 12px; }
+    .inline-input-md { width: 135px; padding: 5px 7px; font-size: 13px; }
+    .inline-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+    .inline-group span { font-size: 11px; color: var(--muted); }
+    .sub { display: block; font-size: 11px; color: var(--muted); }
+    .sub-prop { display: block; font-size: 11px; color: #b45309; }
+    .badge-paye {
+      background: #dcfce7;
+      color: #166534;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+      display: inline-block;
+      cursor: pointer;
+    }
+    .badge-attente {
+      background: #fef3c7;
+      color: #92400e;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+      display: inline-block;
+      cursor: pointer;
+    }
+    .badge-mois {
+      background: #e0e7ff;
+      color: #3730a3;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+    .save-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #065f46;
+      background: #d1fae5;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .actions { display: flex; gap: 6px; flex-wrap: nowrap; }
+    .btn-small {
+      padding: 6px 10px;
+      font-size: 12px;
+      width: auto;
+      background: var(--success);
+    }
+    .btn-small:hover { background: var(--success-hover); }
+    .btn-delete {
+      padding: 6px 10px;
+      font-size: 12px;
+      width: auto;
+      background: var(--danger);
+    }
+    .btn-delete:hover { background: var(--danger-hover); }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+    }
+    .stat-box {
+      background: #eff6ff;
+      padding: 12px 14px;
+      border-radius: 8px;
+    }
+    .stat-box.ok { background: #ecfdf5; }
+    .stat-box.warn { background: #fffbeb; }
+    .stat-box strong {
+      display: block;
+      font-size: 18px;
+      color: #1e40af;
+      margin-top: 4px;
+    }
+    .stat-box.ok strong { color: #047857; }
+    .stat-box.warn strong { color: #b45309; }
+    .stat-meta { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .toolbar-left input, .toolbar-left select { width: auto; min-width: 170px; }
+    .toolbar-right button { width: auto; padding: 8px 12px; font-size: 13px; }
+    .form-actions { display: flex; gap: 6px; }
+    .empty-msg { text-align: center; color: var(--muted); padding: 20px; }
+
+    /* Barre d'installation App PC & iPhone */
+    .device-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      background: #e2e8f0;
+      padding: 8px 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+    .device-bar strong { color: var(--text); }
+    .device-bar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .device-bar button { width: auto; padding: 5px 10px; font-size: 12px; }
+
+    /* Responsive iPhone & Mobile */
+    @media (max-width: 768px) {
+      body {
+        margin: 8px auto;
+        padding: env(safe-area-inset-top, 10px) 10px env(safe-area-inset-bottom, 24px);
+      }
+      input, select, textarea { font-size: 16px !important; }
+      .header-bar { flex-direction: column; align-items: stretch; }
+      .month-nav { justify-content: space-between; }
+      .month-nav input[type="month"] { flex: 1; }
+      .stats { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .stat-box { padding: 10px; }
+      .stat-box strong { font-size: 16px; }
+      form { grid-template-columns: 1fr 1fr; }
+      .form-actions { grid-column: 1 / -1; }
+      .toolbar-left, .toolbar-right { width: 100%; }
+      .toolbar-left input, .toolbar-left select { width: 100%; flex: 1 1 100%; }
+      .toolbar-right button { flex: 1; text-align: center; }
+    }
+
+    /* Toast */
+    .toast-banner {
+      position: fixed;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      right: 16px;
+      left: 16px;
+      margin-left: auto;
+      background: #1e293b;
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.22);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      max-width: 440px;
+    }
+    .toast-banner.show { display: flex; }
+    .toast-banner.warn { background: #92400e; }
+    .toast-banner.success { background: #065f46; }
+
+    /* Modales (Quittance + Guide d'installation) */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-panel {
+      background: #fff;
+      border-radius: 10px;
+      max-width: 780px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 35px rgba(0,0,0,0.2);
+      padding: 18px;
+    }
+    .modal-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #e5e7eb;
+      margin-bottom: 16px;
+    }
+    .modal-controls-actions { display: flex; gap: 8px; }
+    .modal-controls-actions button { width: auto; padding: 8px 14px; }
+    .install-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 650px) { .install-grid { grid-template-columns: 1fr; } }
+    .install-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 14px;
+      background: #f8fafc;
+    }
+    .install-card h3 { margin: 0 0 8px 0; font-size: 16px; color: #1e40af; }
+    .install-card ol { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; }
+    .bailleur-config {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 18px;
+    }
+    .quittance-sheet {
+      border: 1px solid #cbd5e1;
+      padding: 28px 32px;
+      background: #fff;
+      color: #111827;
+      line-height: 1.5;
+    }
+    .q-header {
+      text-align: center;
+      border-bottom: 2px solid #1e293b;
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+    }
+    .q-header h2 { margin: 0; font-size: 20px; letter-spacing: 0.5px; text-transform: uppercase; }
+    .q-header p { margin: 4px 0 0 0; font-size: 14px; color: #475569; }
+    .q-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+    @media (max-width: 600px) {
+      .q-parties { grid-template-columns: 1fr; }
+      .quittance-sheet { padding: 16px; }
+    }
+    .q-box {
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 12px;
+      background: #f8fafc;
+      font-size: 13px;
+    }
+    .q-box h4 { margin: 0 0 6px 0; font-size: 12px; text-transform: uppercase; color: #475569; }
+    .q-bien { margin-bottom: 16px; font-size: 14px; }
+    .q-table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+    .q-table th, .q-table td { border: 1px solid #cbd5e1; padding: 9px 12px; font-size: 13px; white-space: normal; }
+    .q-table th { background: #f1f5f9; }
+    .q-table td.num, .q-table th.num { text-align: right; }
+    .q-table tr.total-row td { font-weight: bold; background: #eff6ff; font-size: 14px; }
+    .q-mention { font-size: 12.5px; color: #334155; margin-top: 16px; text-align: justify; }
+    .q-footer { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 28px; font-size: 13px; }
+    .q-sign { text-align: right; min-width: 200px; }
+    .q-sign-box { height: 55px; border-bottom: 1px dashed #94a3b8; margin-top: 8px; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #quittanceModal, #quittanceModal * { visibility: visible; }
+      #quittanceModal { position: static; background: none; padding: 0; display: block !important; }
+      .modal-panel { box-shadow: none; max-width: 100%; padding: 0; overflow: visible; }
+      .no-print { display: none !important; }
+      .quittance-sheet { border: none; padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="device-bar no-print">
+    <span>💻📱 <strong>Application PC & iPhone :</strong> Sauvegarde locale automatique active.</span>
+    <div class="device-bar-actions">
+      <span id="saveStatusBadge" class="save-indicator">✓ Données synchronisées</span>
+      <button type="button" id="installPwaBtn" class="btn-install" style="display:none;">⬇️ Installer l'App sur cet appareil</button>
+      <button type="button" id="openInstallGuideBtn" class="btn-secondary">📲 Guide d'installation PC / iPhone</button>
+    </div>
+  </div>
+
+  <div class="header-bar">
+    <div>
+      <h1>Gestion Locative</h1>
+      <p class="subtitle">Application PC & iPhone — Édition directe dans le tableau et sauvegarde automatique.</p>
+    </div>
+    <div class="month-nav">
+      <button type="button" id="prevMonthBtn" class="btn-secondary" title="Mois précédent">◀</button>
+      <label for="moisActif">Mois :</label>
+      <input id="moisActif" type="month" />
+      <button type="button" id="nextMonthBtn" class="btn-secondary" title="Mois suivant">▶</button>
+      <button type="button" id="copyPrevMonthBtn" title="Copier les lignes du mois précédent">Copier mois préc.</button>
+    </div>
+  </div>
+
+  <div class="card stats">
+    <div class="stat-box">
+      <span>Loyers attendus (<span id="labelPeriodeStats"></span>)</span>
+      <strong id="totalLoyers">0.00 €</strong>
+      <span class="stat-meta">Payés : <span id="totalPayes">0.00 €</span> · Attente : <span id="totalAttente">0.00 €</span></span>
+    </div>
+    <div class="stat-box">
+      <span>Électricité (total)</span>
+      <strong id="totalElec">0.00 €</strong>
+      <span class="stat-meta">Loc : <span id="totalElecLoc">0.00 €</span> · Prop : <span id="totalElecProp">0.00 €</span></span>
+    </div>
+    <div class="stat-box">
+      <span>Eau (total)</span>
+      <strong id="totalEau">0.00 €</strong>
+      <span class="stat-meta">Loc : <span id="totalEauLoc">0.00 €</span> · Prop : <span id="totalEauProp">0.00 €</span></span>
+    </div>
+    <div class="stat-box warn">
+      <span>Poubelle (TEOM)</span>
+      <strong id="totalPoubelle">0.00 €</strong>
+      <span class="stat-meta">Récupérable locataire</span>
+    </div>
+    <div class="stat-box ok">
+      <span>À payer locataires</span>
+      <strong id="totalLocataires">0.00 €</strong>
+      <span class="stat-meta">Loyer + Élec loc + Eau loc + Poubelle</span>
+    </div>
+    <div class="stat-box">
+      <span>Solde net proprio</span>
+      <strong id="soldeNet">0.00 €</strong>
+      <span class="stat-meta">Payés − (Élec prop + Eau prop)</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 id="formTitle">Ajouter un bien et ses charges</h2>
+    <form id="bailForm">
+      <div>
+        <label for="moisLigne">Mois</label>
+        <input id="moisLigne" type="month" required />
+      </div>
+      <div>
+        <label for="dateOperation">Date (échéance/paiement)</label>
+        <input id="dateOperation" type="date" required />
+      </div>
+      <div>
+        <label for="bien">Bien</label>
+        <input id="bien" type="text" placeholder="Ex : Appartement T2" required />
+      </div>
+      <div>
+        <label for="locataire">Locataire</label>
+        <input id="locataire" type="text" placeholder="Ex : Camille Martin" required />
+      </div>
+      <div>
+        <label for="loyer">Loyer (€)</label>
+        <input id="loyer" type="number" min="0" step="0.01" inputmode="decimal" placeholder="750" required />
+      </div>
+      <div>
+        <label for="electricite">Électricité (€)</label>
+        <input id="electricite" type="number" min="0" step="0.01" inputmode="decimal" placeholder="65" value="0" />
+      </div>
+      <div>
+        <label for="partElec">Part élec locataire (%)</label>
+        <input id="partElec" type="number" min="0" max="100" step="1" inputmode="numeric" value="100" />
+      </div>
+      <div>
+        <label for="eau">Eau (€)</label>
+        <input id="eau" type="number" min="0" step="0.01" inputmode="decimal" placeholder="35" value="0" />
+      </div>
+      <div>
+        <label for="partEau">Part eau locataire (%)</label>
+        <input id="partEau" type="number" min="0" max="100" step="1" inputmode="numeric" value="100" />
+      </div>
+      <div>
+        <label for="poubelle">Poubelle (€)</label>
+        <input id="poubelle" type="number" min="0" step="0.01" inputmode="decimal" placeholder="25" value="0" />
+      </div>
+      <div>
+        <label for="statut">Statut loyer</label>
+        <select id="statut">
+          <option value="En attente">En attente</option>
+          <option value="Payé">Payé</option>
+        </select>
+      </div>
+      <div class="form-actions">
+        <button type="submit" id="submitBtn">Ajouter</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <select id="vuePeriode">
+          <option value="MOIS">Mois sélectionné uniquement</option>
+          <option value="TOUS">Tous les mois (historique)</option>
+        </select>
+        <input id="recherche" type="search" placeholder="Rechercher bien ou locataire..." />
+        <select id="filtreStatut">
+          <option value="ALL">Tous les statuts</option>
+          <option value="Payé">Payé</option>
+          <option value="En attente">En attente</option>
+        </select>
+      </div>
+      <div class="toolbar-right">
+        <button type="button" id="exportJsonBtn" class="btn-sync" title="Exporter une sauvegarde pour PC ou iPhone">💾 Sauvegarder (JSON)</button>
+        <button type="button" id="importJsonBtn" class="btn-sync" title="Charger une sauvegarde depuis iCloud/Drive">📂 Restaurer (JSON)</button>
+        <input type="file" id="importJsonFile" accept=".json,application/json" style="display:none;" />
+        <button type="button" id="exportCsvBtn" class="btn-secondary">Exporter CSV</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Mois / Date</th>
+            <th>Bien</th>
+            <th>Locataire</th>
+            <th>Loyer</th>
+            <th>Calcul Électricité</th>
+            <th>Calcul Eau</th>
+            <th>Poubelle</th>
+            <th>Total locataire</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="listeBaux"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Modale Guide Installation PC & iPhone -->
+  <div id="installGuideModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-controls">
+        <strong>📲 Installer Gestion Locative comme une vraie application</strong>
+        <div class="modal-controls-actions">
+          <button type="button" id="closeInstallGuideBtn" class="btn-secondary">Fermer</button>
+        </div>
+      </div>
+      <div class="install-grid">
+        <div class="install-card">
+          <h3>💻 Sur PC (Windows / Mac)</h3>
+          <ol>
+            <li>Ouvrez ce fichier <code>index.html</code> dans <strong>Google Chrome</strong> ou <strong>Microsoft Edge</strong> (ou hébergez-le gratuitement sur Netlify Drop / GitHub Pages).</li>
+            <li>Cliquez sur l'icône <strong>Installer l'application</strong> (écran avec une flèche) à droite de la barre d'adresse, ou menu <strong>⋮ → Cast, enregistrer et partager → Installer la page en tant qu'application</strong>.</li>
+            <li>Une icône <strong>Gestion Locative</strong> apparaît sur votre bureau et dans votre menu Démarrer, sans barre de navigateur.</li>
+          </ol>
+        </div>
+        <div class="install-card">
+          <h3>📱 Sur iPhone / iPad (iOS)</h3>
+          <ol>
+            <li>Ouvrez l'adresse de l'application dans <strong>Safari</strong> (ou ouvrez le fichier depuis l'app <em>Fichiers / iCloud Drive</em>).</li>
+            <li>Appuyez sur le bouton <strong>Partager</strong> (carré avec flèche vers le haut en bas de l'écran).</li>
+            <li>Faites défiler et choisissez <strong>Sur l'écran d'accueil</strong>, puis validez <strong>Ajouter</strong>.</li>
+            <li>L'icône bleue apparaît sur votre écran d'accueil et s'ouvre en plein écran comme une application native.</li>
+          </ol>
+        </div>
+      </div>
+      <p style="font-size:13px; color:var(--muted); margin-top:14px;">
+        <strong>Astuce synchronisation PC ↔ iPhone :</strong> Utilisez le bouton <strong>💾 Sauvegarder (JSON)</strong> dans votre dossier <em>iCloud Drive</em> ou <em>Google Drive</em> pour retrouver vos données sur l'autre appareil via <strong>📂 Restaurer (JSON)</strong>.
+      </p>
+    </div>
+  </div>
+
+  <!-- Modale Quittance de Loyer -->
+  <div id="quittanceModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="quittanceModalTitle">
+    <div class="modal-panel">
+      <div class="modal-controls no-print">
+        <strong id="quittanceModalTitle">Aperçu de la quittance de loyer</strong>
+        <div class="modal-controls-actions">
+          <button type="button" id="printQuittanceBtn">Imprimer / Enregistrer PDF</button>
+          <button type="button" id="closeQuittanceBtn" class="btn-secondary">Fermer</button>
+        </div>
+      </div>
+
+      <div class="bailleur-config no-print">
+        <div>
+          <label for="bailleurNom">Nom / Raison sociale du bailleur</label>
+          <input id="bailleurNom" type="text" placeholder="Ex : Jean Dupont" />
+        </div>
+        <div>
+          <label for="bailleurAdresse">Adresse du bailleur</label>
+          <input id="bailleurAdresse" type="text" placeholder="Ex : 12 rue des Lilas, 34000 Montpellier" />
+        </div>
+        <div>
+          <label for="quittanceLieu">Fait à (ville)</label>
+          <input id="quittanceLieu" type="text" placeholder="Ex : Montpellier" />
+        </div>
+      </div>
+
+      <div id="quittanceContent" class="quittance-sheet"></div>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div id="toastBanner" class="toast-banner no-print" role="status" aria-live="polite">
+    <span id="toastMessage"></span>
+    <div id="toastActions" style="display:flex; gap:6px;"></div>
+  </div>
+
+  <script>
+    // 1. Configuration PWA intégrée (Manifeste + Service Worker dynamique)
+    (function setupPWA() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#2563eb"/><path d="M256 112L104 236h46v156h80v-98h52v98h80V236h46L256 112z" fill="#ffffff"/></svg>`;
+      const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
+
+      const manifest = {
+        name: "Gestion Locative",
+        short_name: "Gestion Loc.",
+        description: "Suivi des loyers, charges et quittances sur PC et iPhone",
+        start_url: location.href,
+        display: "standalone",
+        background_color: "#f5f7fa",
+        theme_color: "#2563eb",
+        icons: [
+          { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+          { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      const manifestLink = document.createElement("link");
+      manifestLink.rel = "manifest";
+      manifestLink.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(manifestLink);
+
+      // Bouton d'installation natif sur PC (Chrome / Edge)
+      let deferredPrompt = null;
+      const installBtn = document.getElementById("installPwaBtn");
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.style.display = "inline-block";
+      });
+
+      installBtn.addEventListener("click", async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === "accepted") {
+          installBtn.style.display = "none";
+          showToast("Application installée avec succès !", "success");
+        }
+        deferredPrompt = null;
+      });
+    })();
+
+    // Modale guide d'installation
+    document.getElementById("openInstallGuideBtn").addEventListener("click", () => {
+      document.getElementById("installGuideModal").classList.add("open");
+    });
+    document.getElementById("closeInstallGuideBtn").addEventListener("click", () => {
+      document.getElementById("installGuideModal").classList.remove("open");
+    });
+
+    // 2. Logique métier & Stockage
+    const STORAGE_KEY = "gestion_locative_v6";
+    const BAILLEUR_KEY = "gestion_locative_bailleur_v1";
+    const PREV_KEYS = ["gestion_locative_v5", "gestion_locative_v4", "gestion_locative_v3_1", "gestion_locative_v3", "gestion_locative_v2"];
+
+    let editingId = null;
+    let currentQuittanceId = null;
+
+    function generateId() {
+      return "bail_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+    }
+
+    function getCurrentMonthStr() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    function shiftMonth(monthStr, delta) {
+      const [y, m] = monthStr.split("-").map(Number);
+      const d = new Date(y, m - 1 + delta, 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    function formatMoisFr(monthStr) {
+      if (!monthStr || !monthStr.includes("-")) return monthStr || "";
+      const [y, m] = monthStr.split("-").map(Number);
+      return new Date(y, m - 1, 1).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+    }
+
+    function formatDateFr(dateStr) {
+      if (!dateStr || !dateStr.includes("-")) return dateStr || "";
+      const [y, m, d] = dateStr.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function getPeriodeBornesFr(monthStr) {
+      if (!monthStr || !monthStr.includes("-")) return "";
+      const [y, m] = monthStr.split("-").map(Number);
+      const debut = new Date(y, m - 1, 1);
+      const fin = new Date(y, m, 0);
+      return `du ${debut.toLocaleDateString("fr-FR")} au ${fin.toLocaleDateString("fr-FR")}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg, type = "success", duration = 3000) {
+      const banner = document.getElementById("toastBanner");
+      const msgEl = document.getElementById("toastMessage");
+      const actionsEl = document.getElementById("toastActions");
+      banner.className = `toast-banner show ${type}`;
+      msgEl.textContent = msg;
+      actionsEl.innerHTML = "";
+      clearTimeout(banner._timer);
+      banner._timer = setTimeout(() => {
+        banner.classList.remove("show");
+      }, duration);
+    }
+
+    function updateSaveStatus() {
+      const badge = document.getElementById("saveStatusBadge");
+      const now = new Date();
+      const heure = now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      badge.textContent = `✓ Sauvegardé à ${heure}`;
+    }
+
+    function chargerBaux() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          return JSON.parse(raw).map(item => ({
+            id: item.id || generateId(),
+            mois: item.mois || getCurrentMonthStr(),
+            date: item.date || `${item.mois || getCurrentMonthStr()}-05`,
+            bien: item.bien || "",
+            locataire: item.locataire || "",
+            loyer: Number(item.loyer) || 0,
+            electricite: Number(item.electricite) || 0,
+            partElec: item.partElec ?? 100,
+            eau: Number(item.eau) || 0,
+            partEau: item.partEau ?? 100,
+            poubelle: Number(item.poubelle) || 0,
+            statut: item.statut || "En attente"
+          }));
+        }
+
+        for (const key of PREV_KEYS) {
+          const prevRaw = localStorage.getItem(key);
+          if (prevRaw) {
+            const defaultMonth = getCurrentMonthStr();
+            const migrated = JSON.parse(prevRaw).map(item => ({
+              id: item.id || generateId(),
+              mois: item.mois || defaultMonth,
+              date: item.date || `${defaultMonth}-05`,
+              bien: item.bien || "",
+              locataire: item.locataire || "",
+              loyer: Number(item.loyer) || 0,
+              electricite: Number(item.electricite) || 0,
+              partElec: item.partElec ?? 100,
+              eau: Number(item.eau) || 0,
+              partEau: item.partEau ?? 100,
+              poubelle: Number(item.poubelle) || 0,
+              statut: item.statut || "En attente"
+            }));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+            return migrated;
+          }
+        }
+      } catch (e) {
+        console.error("Erreur lecture localStorage :", e);
+      }
+      return [];
+    }
+
+    let baux = chargerBaux();
+
+    function sauvegarderBaux(notifier = true) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(baux));
+        updateSaveStatus();
+        if (notifier) {
+          showToast("Modification enregistrée et sauvegardée.", "success", 2200);
+        }
+      } catch (e) {
+        showToast("Erreur lors de la sauvegarde locale.", "warn", 4000);
+      }
+    }
+
+    function calculerLigne(b) {
+      const loyer = Number(b.loyer) || 0;
+      const elec = Number(b.electricite) || 0;
+      const partElec = Number(b.partElec) ?? 100;
+      const elecLoc = +(elec * partElec / 100).toFixed(2);
+      const elecProp = +(elec - elecLoc).toFixed(2);
+
+      const eau = Number(b.eau) || 0;
+      const partEau = Number(b.partEau) ?? 100;
+      const eauLoc = +(eau * partEau / 100).toFixed(2);
+      const eauProp = +(eau - eauLoc).toFixed(2);
+
+      const poubelle = Number(b.poubelle) || 0;
+      const totalLocataire = +(loyer + elecLoc + eauLoc + poubelle).toFixed(2);
+
+      return { loyer, elec, partElec, elecLoc, elecProp, eau, partEau, eauLoc, eauProp, poubelle, totalLocataire };
+    }
+
+    function render() {
+      const moisActif = document.getElementById("moisActif").value;
+      const vuePeriode = document.getElementById("vuePeriode").value;
+      const recherche = document.getElementById("recherche").value.trim().toLowerCase();
+      const filtreStatut = document.getElementById("filtreStatut").value;
+
+      document.getElementById("labelPeriodeStats").textContent =
+        vuePeriode === "MOIS" ? formatMoisFr(moisActif) : "Tous les mois";
+
+      const filtres = baux.filter(b => {
+        if (vuePeriode === "MOIS" && b.mois !== moisActif) return false;
+        if (filtreStatut !== "ALL" && b.statut !== filtreStatut) return false;
+        if (recherche) {
+          const hay = `${b.bien} ${b.locataire}`.toLowerCase();
+          if (!hay.includes(recherche)) return false;
+        }
+        return true;
+      });
+
+      let sumLoyers = 0, sumPayes = 0, sumAttente = 0;
+      let sumElec = 0, sumElecLoc = 0, sumElecProp = 0;
+      let sumEau = 0, sumEauLoc = 0, sumEauProp = 0;
+      let sumPoubelle = 0, sumLocataires = 0;
+
+      filtres.forEach(b => {
+        const c = calculerLigne(b);
+        sumLoyers += c.loyer;
+        if (b.statut === "Payé") sumPayes += c.loyer;
+        else sumAttente += c.loyer;
+
+        sumElec += c.elec;
+        sumElecLoc += c.elecLoc;
+        sumElecProp += c.elecProp;
+
+        sumEau += c.eau;
+        sumEauLoc += c.eauLoc;
+        sumEauProp += c.eauProp;
+
+        sumPoubelle += c.poubelle;
+        sumLocataires += c.totalLocataire;
+      });
+
+      const soldeNet = sumPayes - (sumElecProp + sumEauProp);
+
+      document.getElementById("totalLoyers").textContent = `${sumLoyers.toFixed(2)} €`;
+      document.getElementById("totalPayes").textContent = `${sumPayes.toFixed(2)} €`;
+      document.getElementById("totalAttente").textContent = `${sumAttente.toFixed(2)} €`;
+      document.getElementById("totalElec").textContent = `${sumElec.toFixed(2)} €`;
+      document.getElementById("totalElecLoc").textContent = `${sumElecLoc.toFixed(2)} €`;
+      document.getElementById("totalElecProp").textContent = `${sumElecProp.toFixed(2)} €`;
+      document.getElementById("totalEau").textContent = `${sumEau.toFixed(2)} €`;
+      document.getElementById("totalEauLoc").textContent = `${sumEauLoc.toFixed(2)} €`;
+      document.getElementById("totalEauProp").textContent = `${sumEauProp.toFixed(2)} €`;
+      document.getElementById("totalPoubelle").textContent = `${sumPoubelle.toFixed(2)} €`;
+      document.getElementById("totalLocataires").textContent = `${sumLocataires.toFixed(2)} €`;
+      document.getElementById("soldeNet").textContent = `${soldeNet.toFixed(2)} €`;
+
+      const tbody = document.getElementById("listeBaux");
+      if (filtres.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="empty-msg">Aucune ligne enregistrée pour cette sélection.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtres.map(b => {
+        const c = calculerLigne(b);
+        const isEditing = editingId === b.id;
+
+        if (isEditing) {
+          return `
+            <tr class="editing-row" data-id="${b.id}">
+              <td>
+                <input type="month" class="inline-input" id="edit-mois-${b.id}" value="${escapeHtml(b.mois)}" style="margin-bottom:4px;" /><br/>
+                <input type="date" class="inline-input" id="edit-date-${b.id}" value="${escapeHtml(b.date)}" />
+              </td>
+              <td>
+                <input type="text" class="inline-input inline-input-md" id="edit-bien-${b.id}" value="${escapeHtml(b.bien)}" placeholder="Bien" />
+              </td>
+              <td>
+                <input type="text" class="inline-input inline-input-md" id="edit-locataire-${b.id}" value="${escapeHtml(b.locataire)}" placeholder="Locataire" />
+              </td>
+              <td>
+                <input type="number" step="0.01" min="0" class="inline-input inline-input-sm" id="edit-loyer-${b.id}" value="${c.loyer}" /> €
+              </td>
+              <td>
+                <div class="inline-group">
+                  <input type="number" step="0.01" min="0" class="inline-input inline-input-sm" id="edit-elec-${b.id}" value="${c.elec}" />
+                  <span>€</span>
+                </div>
+                <div class="inline-group">
+                  <input type="number" step="1" min="0" max="100" class="inline-input inline-input-sm" id="edit-partElec-${b.id}" value="${c.partElec}" />
+                  <span>% loc</span>
+                </div>
+              </td>
+              <td>
+                <div class="inline-group">
+                  <input type="number" step="0.01" min="0" class="inline-input inline-input-sm" id="edit-eau-${b.id}" value="${c.eau}" />
+                  <span>€</span>
+                </div>
+                <div class="inline-group">
+                  <input type="number" step="1" min="0" max="100" class="inline-input inline-input-sm" id="edit-partEau-${b.id}" value="${c.partEau}" />
+                  <span>% loc</span>
+                </div>
+              </td>
+              <td>
+                <input type="number" step="0.01" min="0" class="inline-input inline-input-sm" id="edit-poubelle-${b.id}" value="${c.poubelle}" /> €
+              </td>
+              <td><strong>${c.totalLocataire.toFixed(2)} €</strong><span class="sub">Auto-calculé</span></td>
+              <td>
+                <select class="inline-input" id="edit-statut-${b.id}">
+                  <option value="En attente" ${b.statut === "En attente" ? "selected" : ""}>En attente</option>
+                  <option value="Payé" ${b.statut === "Payé" ? "selected" : ""}>Payé</option>
+                </select>
+              </td>
+              <td>
+                <div class="actions">
+                  <button type="button" class="btn-small" onclick="enregistrerEditionLigne('${b.id}')">✓ Enregistrer</button>
+                  <button type="button" class="btn-secondary" style="padding:6px 10px; font-size:12px; width:auto;" onclick="annulerEditionLigne()">Annuler</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }
+
+        const badgeClass = b.statut === "Payé" ? "badge-paye" : "badge-attente";
+        return `
+          <tr data-id="${b.id}">
+            <td>
+              <span class="badge-mois">${escapeHtml(formatMoisFr(b.mois))}</span>
+              <span class="sub">${escapeHtml(formatDateFr(b.date))}</span>
+            </td>
+            <td><strong>${escapeHtml(b.bien)}</strong></td>
+            <td>${escapeHtml(b.locataire)}</td>
+            <td><strong>${c.loyer.toFixed(2)} €</strong></td>
+            <td>
+              <strong>${c.elecLoc.toFixed(2)} €</strong> <span class="sub">(${c.partElec}% de ${c.elec.toFixed(2)} €)</span>
+              ${c.elecProp > 0 ? `<span class="sub-prop">Prop : ${c.elecProp.toFixed(2)} €</span>` : ""}
+            </td>
+            <td>
+              <strong>${c.eauLoc.toFixed(2)} €</strong> <span class="sub">(${c.partEau}% de ${c.eau.toFixed(2)} €)</span>
+              ${c.eauProp > 0 ? `<span class="sub-prop">Prop : ${c.eauProp.toFixed(2)} €</span>` : ""}
+            </td>
+            <td>${c.poubelle.toFixed(2)} €</td>
+            <td><strong style="color:#047857;">${c.totalLocataire.toFixed(2)} €</strong></td>
+            <td>
+              <span class="${badgeClass}" title="Cliquer pour basculer le statut" onclick="basculerStatut('${b.id}')">${escapeHtml(b.statut)}</span>
+            </td>
+            <td>
+              <div class="actions">
+                <button type="button" class="btn-edit" onclick="activerEditionLigne('${b.id}')">✏️ Modifier</button>
+                <button type="button" class="btn-quittance" onclick="ouvrirQuittance('${b.id}')">Quittance</button>
+                <button type="button" class="btn-delete" onclick="supprimerBail('${b.id}')">Suppr.</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // Édition directe dans le tableau
+    window.activerEditionLigne = function(id) {
+      editingId = id;
+      render();
+      const firstInput = document.getElementById(`edit-bien-${id}`);
+      if (firstInput) firstInput.focus();
+    };
+
+    window.annulerEditionLigne = function() {
+      editingId = null;
+      render();
+    };
+
+    window.enregistrerEditionLigne = function(id) {
+      const idx = baux.findIndex(item => item.id === id);
+      if (idx === -1) return;
+
+      const mois = document.getElementById(`edit-mois-${id}`).value;
+      const date = document.getElementById(`edit-date-${id}`).value;
+      const bien = document.getElementById(`edit-bien-${id}`).value.trim();
+      const locataire = document.getElementById(`edit-locataire-${id}`).value.trim();
+      const loyer = parseFloat(document.getElementById(`edit-loyer-${id}`).value) || 0;
+      const electricite = parseFloat(document.getElementById(`edit-elec-${id}`).value) || 0;
+      const partElec = Math.min(100, Math.max(0, parseFloat(document.getElementById(`edit-partElec-${id}`).value) || 0));
+      const eau = parseFloat(document.getElementById(`edit-eau-${id}`).value) || 0;
+      const partEau = Math.min(100, Math.max(0, parseFloat(document.getElementById(`edit-partEau-${id}`).value) || 0));
+      const poubelle = parseFloat(document.getElementById(`edit-poubelle-${id}`).value) || 0;
+      const statut = document.getElementById(`edit-statut-${id}`).value;
+
+      if (!bien || !locataire) {
+        showToast("Le bien et le locataire sont obligatoires.", "warn");
+        return;
+      }
+
+      baux[idx] = {
+        ...baux[idx],
+        mois: mois || baux[idx].mois,
+        date: date || baux[idx].date,
+        bien,
+        locataire,
+        loyer,
+        electricite,
+        partElec,
+        eau,
+        partEau,
+        poubelle,
+        statut
+      };
+
+      editingId = null;
+      sauvegarderBaux(true);
+      render();
+    };
+
+    window.basculerStatut = function(id) {
+      const item = baux.find(b => b.id === id);
+      if (!item) return;
+      item.statut = item.statut === "Payé" ? "En attente" : "Payé";
+      sauvegarderBaux(true);
+      render();
+    };
+
+    window.supprimerBail = function(id) {
+      if (!confirm("Supprimer cette ligne définitivement ?")) return;
+      baux = baux.filter(b => b.id !== id);
+      if (editingId === id) editingId = null;
+      sauvegarderBaux(true);
+      render();
+    };
+
+    document.getElementById("listeBaux").addEventListener("keydown", function(e) {
+      if (!editingId) return;
+      if (e.key === "Enter") {
+        e.preventDefault();
+        window.enregistrerEditionLigne(editingId);
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        window.annulerEditionLigne();
+      }
+    });
+
+    document.getElementById("bailForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const nouveau = {
+        id: generateId(),
+        mois: document.getElementById("moisLigne").value,
+        date: document.getElementById("dateOperation").value,
+        bien: document.getElementById("bien").value.trim(),
+        locataire: document.getElementById("locataire").value.trim(),
+        loyer: parseFloat(document.getElementById("loyer").value) || 0,
+        electricite: parseFloat(document.getElementById("electricite").value) || 0,
+        partElec: Math.min(100, Math.max(0, parseFloat(document.getElementById("partElec").value) || 0)),
+        eau: parseFloat(document.getElementById("eau").value) || 0,
+        partEau: Math.min(100, Math.max(0, parseFloat(document.getElementById("partEau").value) || 0)),
+        poubelle: parseFloat(document.getElementById("poubelle").value) || 0,
+        statut: document.getElementById("statut").value
+      };
+
+      baux.push(nouveau);
+      sauvegarderBaux(false);
+      showToast("Nouveau bien ajouté et sauvegardé.", "success");
+
+      document.getElementById("bien").value = "";
+      document.getElementById("locataire").value = "";
+      document.getElementById("loyer").value = "";
+      document.getElementById("electricite").value = "0";
+      document.getElementById("eau").value = "0";
+      document.getElementById("poubelle").value = "0";
+      document.getElementById("statut").value = "En attente";
+
+      render();
+    });
+
+    // Navigation mois
+    const moisActifInput = document.getElementById("moisActif");
+    const moisLigneInput = document.getElementById("moisLigne");
+    const dateOpInput = document.getElementById("dateOperation");
+
+    function initDates() {
+      const m = getCurrentMonthStr();
+      moisActifInput.value = m;
+      moisLigneInput.value = m;
+      dateOpInput.value = `${m}-05`;
+    }
+
+    moisActifInput.addEventListener("change", () => {
+      moisLigneInput.value = moisActifInput.value;
+      dateOpInput.value = `${moisActifInput.value}-05`;
+      render();
+    });
+
+    document.getElementById("prevMonthBtn").addEventListener("click", () => {
+      moisActifInput.value = shiftMonth(moisActifInput.value, -1);
+      moisActifInput.dispatchEvent(new Event("change"));
+    });
+
+    document.getElementById("nextMonthBtn").addEventListener("click", () => {
+      moisActifInput.value = shiftMonth(moisActifInput.value, 1);
+      moisActifInput.dispatchEvent(new Event("change"));
+    });
+
+    document.getElementById("copyPrevMonthBtn").addEventListener("click", () => {
+      const cible = moisActifInput.value;
+      const prec = shiftMonth(cible, -1);
+      const lignesPrec = baux.filter(b => b.mois === prec);
+      if (lignesPrec.length === 0) {
+        showToast(`Aucune ligne trouvée pour ${formatMoisFr(prec)}.`, "warn");
+        return;
+      }
+      const copies = lignesPrec.map(b => ({
+        ...b,
+        id: generateId(),
+        mois: cible,
+        date: `${cible}-05`,
+        statut: "En attente"
+      }));
+      baux.push(...copies);
+      sauvegarderBaux(false);
+      showToast(`${copies.length} ligne(s) copiée(s) depuis ${formatMoisFr(prec)}.`, "success");
+      render();
+    });
+
+    // Filtres
+    document.getElementById("vuePeriode").addEventListener("change", render);
+    document.getElementById("recherche").addEventListener("input", render);
+    document.getElementById("filtreStatut").addEventListener("change", render);
+
+    // Sauvegarde / Restauration JSON & CSV
+    document.getElementById("exportJsonBtn").addEventListener("click", () => {
+      const payload = {
+        version: "v6",
+        exportedAt: new Date().toISOString(),
+        bailleur: JSON.parse(localStorage.getItem(BAILLEUR_KEY) || "{}"),
+        baux
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `gestion-locative-${getCurrentMonthStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Fichier de sauvegarde JSON téléchargé.", "success");
+    });
+
+    document.getElementById("importJsonBtn").addEventListener("click", () => {
+      document.getElementById("importJsonFile").click();
+    });
+
+    document.getElementById("importJsonFile").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          const importedBaux = Array.isArray(data) ? data : data.baux;
+          if (!Array.isArray(importedBaux)) throw new Error("Format invalide");
+          baux = importedBaux.map(item => ({ ...item, id: item.id || generateId() }));
+          if (data.bailleur) {
+            localStorage.setItem(BAILLEUR_KEY, JSON.stringify(data.bailleur));
+            chargerInfosBailleur();
+          }
+          sauvegarderBaux(false);
+          render();
+          showToast(`${baux.length} entrée(s) restaurée(s) avec succès.`, "success");
+        } catch (err) {
+          showToast("Fichier JSON invalide ou corrompu.", "warn");
+        }
+        e.target.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const headers = ["Mois", "Date", "Bien", "Locataire", "Loyer", "Elec_Total", "Part_Elec_%", "Elec_Loc", "Eau_Total", "Part_Eau_%", "Eau_Loc", "Poubelle", "Total_Locataire", "Statut"];
+      const rows = baux.map(b => {
+        const c = calculerLigne(b);
+        return [b.mois, b.date, `"${b.bien}"`, `"${b.locataire}"`, c.loyer, c.elec, c.partElec, c.elecLoc, c.eau, c.partEau, c.eauLoc, c.poubelle, c.totalLocataire, b.statut].join(";");
+      });
+      const csv = "\uFEFF" + [headers.join(";"), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `gestion-locative-${moisActifInput.value}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Quittance
+    function chargerInfosBailleur() {
+      const info = JSON.parse(localStorage.getItem(BAILLEUR_KEY) || "{}");
+      document.getElementById("bailleurNom").value = info.nom || "";
+      document.getElementById("bailleurAdresse").value = info.adresse || "";
+      document.getElementById("quittanceLieu").value = info.lieu || "";
+    }
+
+    function sauvegarderInfosBailleur() {
+      const info = {
+        nom: document.getElementById("bailleurNom").value,
+        adresse: document.getElementById("bailleurAdresse").value,
+        lieu: document.getElementById("quittanceLieu").value
+      };
+      localStorage.setItem(BAILLEUR_KEY, JSON.stringify(info));
+      if (currentQuittanceId) renderQuittance(currentQuittanceId);
+    }
+
+    ["bailleurNom", "bailleurAdresse", "quittanceLieu"].forEach(id => {
+      document.getElementById(id).addEventListener("input", sauvegarderInfosBailleur);
+    });
+
+    function renderQuittance(id) {
+      const b = baux.find(item => item.id === id);
+      if (!b) return;
+      const c = calculerLigne(b);
+      const nomBailleur = escapeHtml(document.getElementById("bailleurNom").value || "[Nom du bailleur]");
+      const adrBailleur = escapeHtml(document.getElementById("bailleurAdresse").value || "[Adresse du bailleur]");
+      const lieu = escapeHtml(document.getElementById("quittanceLieu").value || "Fait");
+      const totalCharges = +(c.elecLoc + c.eauLoc + c.poubelle).toFixed(2);
+
+      document.getElementById("quittanceContent").innerHTML = `
+        <div class="q-header">
+          <h2>Quittance de loyer</h2>
+          <p>Période ${escapeHtml(getPeriodeBornesFr(b.mois))} (${escapeHtml(formatMoisFr(b.mois))})</p>
+        </div>
+        <div class="q-parties">
+          <div class="q-box">
+            <h4>Bailleur</h4>
+            <strong>${nomBailleur}</strong><br/>
+            ${adrBailleur}
+          </div>
+          <div class="q-box">
+            <h4>Locataire</h4>
+            <strong>${escapeHtml(b.locataire)}</strong><br/>
+            Bien loué : ${escapeHtml(b.bien)}
+          </div>
+        </div>
+        <div class="q-bien">
+          Reçu de <strong>${escapeHtml(b.locataire)}</strong> la somme de <strong>${c.totalLocataire.toFixed(2)} €</strong> au titre du paiement du loyer et des charges pour la période ${escapeHtml(getPeriodeBornesFr(b.mois))}.
+        </div>
+        <table class="q-table">
+          <thead>
+            <tr>
+              <th>Désignation</th>
+              <th class="num">Montant</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Loyer principal</td>
+              <td class="num">${c.loyer.toFixed(2)} €</td>
+            </tr>
+            <tr>
+              <td>Provision / Récupération Électricité (${c.partElec}%)</td>
+              <td class="num">${c.elecLoc.toFixed(2)} €</td>
+            </tr>
+            <tr>
+              <td>Provision / Récupération Eau (${c.partEau}%)</td>
+              <td class="num">${c.eauLoc.toFixed(2)} €</td>
+            </tr>
+            <tr>
+              <td>Taxe d'enlèvement des ordures ménagères (Poubelle)</td>
+              <td class="num">${c.poubelle.toFixed(2)} €</td>
+            </tr>
+            <tr>
+              <td><em>Sous-total charges récupérables</em></td>
+              <td class="num"><em>${totalCharges.toFixed(2)} €</em></td>
+            </tr>
+            <tr class="total-row">
+              <td>TOTAL PAYÉ</td>
+              <td class="num">${c.totalLocataire.toFixed(2)} €</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="q-mention">
+          Cette quittance annule tous les reçus qui auraient pu être établis précédemment en cas de paiement partiel du montant du présent terme. Elle est à conserver pendant trois ans par le locataire (article 7-1 de la loi n° 89-462 du 6 juillet 1989).
+        </p>
+        <div class="q-footer">
+          <div>Date de paiement : <strong>${escapeHtml(formatDateFr(b.date))}</strong></div>
+          <div class="q-sign">
+            Fait à ${lieu}, le ${new Date().toLocaleDateString("fr-FR")}
+            <div class="q-sign-box">Signature du bailleur</div>
+          </div>
+        </div>
+      `;
+    }
+
+    window.ouvrirQuittance = function(id) {
+      currentQuittanceId = id;
+      renderQuittance(id);
+      document.getElementById("quittanceModal").classList.add("open");
+    };
+
+    document.getElementById("closeQuittanceBtn").addEventListener("click", () => {
+      document.getElementById("quittanceModal").classList.remove("open");
+    });
+
+    document.getElementById("printQuittanceBtn").addEventListener("click", () => {
+      window.print();
+    });
+
+    // Initialisation
+    initDates();
+    chargerInfosBailleur();
+    updateSaveStatus();
+    render();
+  </script>
+</body>
+</html>
